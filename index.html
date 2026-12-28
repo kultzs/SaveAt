@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Save</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f5;
+      --border: #e5e5e5;
+      --text: #111111;
+      --muted: #666666;
+      --accent: #111111;
+      --accent-text: #ffffff;
+      --error: #c62828;
+      --ok: #2e7d32;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f0f0f;
+        --surface: #1a1a1a;
+        --border: #2a2a2a;
+        --text: #f3f3f3;
+        --muted: #999999;
+        --accent: #f3f3f3;
+        --accent-text: #0f0f0f;
+        --error: #ef5350;
+        --ok: #66bb6a;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2a2a2a;
+      --text: #f3f3f3;
+      --muted: #999999;
+      --accent: #f3f3f3;
+      --accent-text: #0f0f0f;
+      --error: #ef5350;
+      --ok: #66bb6a;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      min-height: 100dvh;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active { opacity: 0.7; }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 12px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.12s, background 0.12s, color 0.12s;
+    }
+
+    .toggle-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .mode-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin: -10px 0 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="url"], input[type="text"], input[type="password"], select {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--text);
+    }
+
+    .paste-btn {
+      appearance: none;
+      flex: 0 0 auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .paste-btn:active { opacity: 0.7; }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: -10px;
+      min-height: 18px;
+    }
+
+    .submit-btn {
+      appearance: none;
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status {
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .status.error { color: var(--error); }
+    .status.ok { color: var(--ok); }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .settings {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .settings.open { display: flex; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Save</h1>
+      <div class="header-actions">
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle theme">Theme</button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings">Settings</button>
+      </div>
+    </header>
+
+    <div class="toggles" role="group" aria-label="Download format">
+      <button id="videoToggle" class="toggle-btn" type="button" aria-pressed="true">Video</button>
+      <button id="musicToggle" class="toggle-btn" type="button" aria-pressed="true">Music</button>
+    </div>
+    <p id="modeNote" class="mode-note">Downloading: Video + Audio combined (MP4)</p>
+
+    <div class="input-row">
+      <input id="urlInput" type="url" inputmode="url" autocomplete="off" placeholder="Paste YouTube, TikTok, or Instagram link" />
+      <button id="pasteBtn" class="paste-btn" type="button">Paste</button>
+    </div>
+
+    <div class="meta-row">
+      <span id="platformBadge"></span>
+      <span id="qualityLabel">1080p max</span>
+    </div>
+
+    <button id="downloadBtn" class="submit-btn" type="button">Download</button>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div id="results" class="results"></div>
+
+    <section id="settingsPanel" class="settings" aria-label="Settings">
+      <div class="field">
+        <label for="apiUrl">Cobalt API Instance URL</label>
+        <input id="apiUrl" type="url" placeholder="https://your-cobalt-instance.com" />
+      </div>
+      <div class="field">
+        <label for="apiKey">API Key (optional)</label>
+        <input id="apiKey" type="password" placeholder="Only if your instance requires Api-Key" />
+      </div>
+      <div class="field">
+        <label for="videoQuality">Video Quality</label>
+        <select id="videoQuality">
+          <option value="max">Max</option>
+          <option value="1080" selected>1080p</option>
+          <option value="720">720p</option>
+          <option value="480">480p</option>
+        </select>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const els = {
+      themeBtn: document.getElementById("themeBtn"),
+      settingsBtn: document.getElementById("settingsBtn"),
+      settingsPanel: document.getElementById("settingsPanel"),
+      videoToggle: document.getElementById("videoToggle"),
+      musicToggle: document.getElementById("musicToggle"),
+      modeNote: document.getElementById("modeNote"),
+      urlInput: document.getElementById("urlInput"),
+      pasteBtn: document.getElementById("pasteBtn"),
+      platformBadge: document.getElementById("platformBadge"),
+      qualityLabel: document.getElementById("qualityLabel"),
+      downloadBtn: document.getElementById("downloadBtn"),
+      status: document.getElementById("status"),
+      results: document.getElementById("results"),
+      apiUrl: document.getElementById("apiUrl"),
+      apiKey: document.getElementById("apiKey"),
+      videoQuality: document.getElementById("videoQuality"),
+    };
+
+    const STORE_KEY = "clean_save_prefs_v1";
+    const prefs = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+
+    if (prefs.theme) document.documentElement.dataset.theme = prefs.theme;
+    els.apiUrl.value = prefs.apiUrl || "";
+    els.apiKey.value = prefs.apiKey || "";
+    els.videoQuality.value = prefs.videoQuality || "1080";
+    els.qualityLabel.textContent = els.videoQuality.value === "max" ? "Max quality" : `${els.videoQuality.value}p`;
+
+    let wantVideo = true;
+    let wantMusic = true;
+
+    function savePrefs() {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        theme: document.documentElement.dataset.theme || "",
+        apiUrl: els.apiUrl.value.trim(),
+        apiKey: els.apiKey.value.trim(),
+        videoQuality: els.videoQuality.value,
+      }));
+    }
+
+    function updateMode() {
+      els.videoToggle.setAttribute("aria-pressed", String(wantVideo));
+      els.musicToggle.setAttribute("aria-pressed", String(wantMusic));
+
+      if (wantVideo && wantMusic) {
+        els.modeNote.textContent = "Downloading: Video + Audio combined (MP4)";
+      } else if (wantVideo) {
+        els.modeNote.textContent = "Downloading: Video only, muted (MP4)";
+      } else {
+        els.modeNote.textContent = "Downloading: Music / Audio only (MP3)";
+      }
+    }
+
+    function toggleFormat(which) {
+      if (which === "video") {
+        if (wantVideo && !wantMusic) return;
+        wantVideo = !wantVideo;
+      } else {
+        if (wantMusic && !wantVideo) return;
+        wantMusic = !wantMusic;
+      }
+      updateMode();
+    }
+
+    function detectPlatform(url) {
+      const u = url.toLowerCase();
+      if (/youtube\.com|youtu\.be/.test(u)) return "YouTube";
+      if (/tiktok\.com/.test(u)) return "TikTok (no watermark)";
+      if (/instagram\.com/.test(u)) return "Instagram";
+      return "";
+    }
+
+    function setStatus(msg, type = "") {
+      els.status.textContent = msg;
+      els.status.className = `status ${type}`.trim();
+    }
+
+    els.themeBtn.addEventListener("click", () => {
+      const current = document.documentElement.dataset.theme;
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = current ? current === "dark" : prefersDark;
+      document.documentElement.dataset.theme = isDark ? "light" : "dark";
+      savePrefs();
+    });
+
+    els.settingsBtn.addEventListener("click", () => {
+      els.settingsPanel.classList.toggle("open");
+    });
+
+    [els.apiUrl, els.apiKey, els.videoQuality].forEach(input => {
+      input.addEventListener("change", () => {
+        els.qualityLabel.textContent = els.videoQuality.value === "max" ? "Max quality" : `${els.videoQuality.value}p`;
+        savePrefs();
+      });
+    });
+
+    els.videoToggle.addEventListener("click", () => toggleFormat("video"));
+    els.musicToggle.addEventListener("click", () => toggleFormat("music"));
+
+    els.urlInput.addEventListener("input", () => {
+      els.platformBadge.textContent = detectPlatform(els.urlInput.value);
+    });
+
+    els.pasteBtn.addEventListener("click", async () => {
+      try {
+        const text = (await navigator.clipboard.readText()).trim();
+        if (!text) return setStatus("Clipboard is empty.", "error");
+        els.urlInput.value = text;
+        els.platformBadge.textContent = detectPlatform(text);
+        setStatus("");
+      } catch {
+        setStatus("Clipboard blocked by browser — tap the input and paste manually.", "error");
+      }
+    });
+
+    function addResultLink(label, href) {
+      const a = document.createElement("a");
+      a.className = "result-link";
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = label;
+      els.results.appendChild(a);
+    }
+
+    els.downloadBtn.addEventListener("click", async () => {
+      els.results.innerHTML = "";
+      const url = els.urlInput.value.trim();
+      const apiBase = els.apiUrl.value.trim().replace(/\/+$/, "");
+
+      if (!url) return setStatus("Enter or paste a link first.", "error");
+      if (!apiBase) {
+        els.settingsPanel.classList.add("open");
+        return setStatus("Add your Cobalt API instance URL in Settings first.", "error");
+      }
+
+      const downloadMode = wantVideo && wantMusic ? "auto" : wantVideo ? "mute" : "audio";
+      const body = {
+        url,
+        downloadMode,
+        videoQuality: els.videoQuality.value,
+        audioFormat: "mp3"
+      };
+
+      const headers = {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      };
+      if (els.apiKey.value.trim()) {
+        headers["Authorization"] = `Api-Key ${els.apiKey.value.trim()}`;
+      }
+
+      els.downloadBtn.disabled = true;
+      setStatus("Fetching...");
+
+      try {
+        const res = await fetch(`${apiBase}/`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+
+        if (!res.ok || data.status === "error") {
+          const code = data?.error?.code || `HTTP ${res.status}`;
+          return setStatus(`Failed: ${code}`, "error");
+        }
+
+        if (data.status === "redirect" || data.status === "tunnel") {
+          const label = data.filename ? `Save ${data.filename}` : "Save file";
+          addResultLink(label, data.url);
+          setStatus("Ready.", "ok");
+        } else if (data.status === "picker" && Array.isArray(data.picker)) {
+          data.picker.forEach((item, i) => {
+            addResultLink(`Save item ${i + 1} (${item.type || "media"})`, item.url);
+          });
+          if (data.audio) {
+            addResultLink("Save audio track", data.audio);
+          }
+          setStatus(`Found ${data.picker.length} items.`, "ok");
+        } else {
+          setStatus(`Unexpected response: ${data.status || "unknown"}`, "error");
+        }
+      } catch {
+        setStatus("Network or CORS error. Check the instance URL.", "error");
+      } finally {
+        els.downloadBtn.disabled = false;
+      }
+    });
+
+    updateMode();
+  </script>
+</body>
+</html>
